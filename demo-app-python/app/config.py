@@ -7,7 +7,7 @@ y haz `git push` para observar el pipeline de GitHub Actions en acción.
 APP_NAME = "TaskFlow UCAB"
 COURSE_NAME = "Fundamentos de Desarrollo de Software"
 APP_VERSION = "1.0.0"
-RELEASE_BANNER = "Versión inicial compilada con Python y desplegada con GitHub Actions"
+RELEASE_BANNER = "Versión inicial compilada con Python y desplegada con GitHub Actions1"
 
 INITIAL_TASKS = [
     {
