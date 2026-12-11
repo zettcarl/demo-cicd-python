@@ -1,0 +1,79 @@
+name: CI/CD — TaskFlow UCAB (Python)
+
+# 1. EVENTOS (Triggers): ¿Cuándo se activa este workflow?
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch: # Permite ejecución manual desde la pestaña Actions
+
+# Permisos mínimos necesarios (principio de menor privilegio)
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Evita despliegues simultáneos que se pisen entre sí
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+# 2. JOBS: Unidades de trabajo ejecutadas en Runners virtuales
+jobs:
+  # ETAPA 1 (CI — Control de Calidad: de lo barato a lo caro)
+  ci-test:
+    name: "1. Integración Continua (py_compile y unittest)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Validar sintaxis Python (verificación rápida / Fail Fast)
+        run: python -m compileall -q app tests
+
+      - name: Ejecutar pruebas unitarias automatizadas
+        run: python -m unittest discover -s tests -v
+
+  # ETAPA 2 (Compilación y generación del artefacto inmutable)
+  build-artifact:
+    name: "2. Compilar y Empaquetar Artefacto"
+    needs: ci-test # Solo corre si el CI pasa en verde
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Compilar aplicación web en dist/ con Python
+        run: python -m app.build
+
+      - name: Subir artefacto inmutable para GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: "./dist"
+
+  # ETAPA 3 (CD — Despliegue Continuo en producción)
+  # Nota: Si agregas un revisor obligatorio al environment "github-pages"
+  # en Settings -> Environments, este flujo se convierte en Entrega Continua.
+  deploy-pages:
+    name: "3. Desplegar en GitHub Pages (Producción)"
+    needs: build-artifact
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar artefacto en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
