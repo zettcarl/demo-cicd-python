@@ -25,6 +25,9 @@ jobs:
   ci-test:
     name: "1. Integración Continua (py_compile y unittest)"
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./demo-app-python
     steps:
       - name: Descargar código del repositorio
         uses: actions/checkout@v7
@@ -45,6 +48,9 @@ jobs:
     name: "2. Compilar y Empaquetar Artefacto"
     needs: ci-test # Solo corre si el CI pasa en verde
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./demo-app-python
     steps:
       - name: Descargar código del repositorio
         uses: actions/checkout@v7
@@ -60,7 +66,7 @@ jobs:
       - name: Subir artefacto inmutable para GitHub Pages
         uses: actions/upload-pages-artifact@v5
         with:
-          path: "./dist"
+          path: "./demo-app-python/dist"
 
   # ETAPA 3 (CD — Despliegue Continuo en producción)
   # Nota: Si agregas un revisor obligatorio al environment "github-pages"
