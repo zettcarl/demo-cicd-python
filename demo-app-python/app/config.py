@@ -6,8 +6,8 @@ y haz `git push` para observar el pipeline de GitHub Actions en acción.
 
 APP_NAME = "TaskFlow UCAB"
 COURSE_NAME = "Fundamentos de Desarrollo de Software"
-APP_VERSION = "1.0.0"
-RELEASE_BANNER = "Versión inicial compilada con Python y desplegada con GitHub Actions1"
+APP_VERSION = "1.0.1"
+RELEASE_BANNER = "Versión inicial compilada con Python y desplegada con GitHub Actions10"
 
 INITIAL_TASKS = [
     {
@@ -35,3 +35,7 @@ INITIAL_TASKS = [
         "completed": False,
     },
 ]
+
+# git add .
+# git commit -m "Actualizar a 1.1.0"
+# git push
